@@ -12,6 +12,7 @@ Founded in 2015 by Zoh P Mashabane, RZD Coaching equips aspiring business leader
 - **Sales** — Track coaching programmes, training sessions, and learnerships
 - **Billing** — Invoicing with 15% VAT, payment tracking, and revenue reports
 - **Inventory** — Manage training materials, workbooks, and course products
+- **Bookings** — Schedule coaching sessions, workshops, and client consultations
 
 ## Tech Stack
 
@@ -36,7 +37,19 @@ npm run dev
 
 Open [http://localhost:3000](http://localhost:3000) to access the ERP dashboard.
 
-## Contact
+## Live Demo
+
+The app can be shared publicly using Cloudflare Tunnel:
+
+```bash
+npm run build
+npm start
+npm run share
+```
+
+This exposes the running app at a public `*.trycloudflare.com` URL.
+
+## Modules
 
 - **Phone:** 061 518 7784
 - **Email:** admin@rzdcoaching.co.za
