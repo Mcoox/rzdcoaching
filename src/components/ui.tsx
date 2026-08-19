@@ -10,6 +10,7 @@ import {
   FileText,
   Package,
   Calendar,
+  Play,
   Menu,
   X,
   Phone,
@@ -26,6 +27,7 @@ const navigation = [
   { name: "Sales", href: "/sales", icon: ShoppingCart },
   { name: "Billing", href: "/billing", icon: FileText },
   { name: "Inventory", href: "/inventory", icon: Package },
+  { name: "Tutorial", href: "/tutorial", icon: Play },
 ];
 
 export function Sidebar() {
