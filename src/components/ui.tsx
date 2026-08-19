@@ -9,6 +9,7 @@ import {
   ShoppingCart,
   FileText,
   Package,
+  Calendar,
   Menu,
   X,
   Phone,
@@ -21,6 +22,7 @@ const navigation = [
   { name: "Dashboard", href: "/", icon: LayoutDashboard },
   { name: "Leads", href: "/leads", icon: UserPlus },
   { name: "Customers", href: "/customers", icon: Users },
+  { name: "Bookings", href: "/bookings", icon: Calendar },
   { name: "Sales", href: "/sales", icon: ShoppingCart },
   { name: "Billing", href: "/billing", icon: FileText },
   { name: "Inventory", href: "/inventory", icon: Package },
@@ -137,7 +139,7 @@ export function StatusBadge({
   type,
 }: {
   status: string;
-  type: "lead" | "sale" | "invoice";
+  type: "lead" | "sale" | "invoice" | "booking";
 }) {
   const badge = getStatusBadge(status, type);
   return (

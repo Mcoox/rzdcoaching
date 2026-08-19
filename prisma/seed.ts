@@ -7,6 +7,7 @@ const adapter = new PrismaBetterSqlite3({
 const prisma = new PrismaClient({ adapter });
 
 async function main() {
+  await prisma.booking.deleteMany();
   await prisma.payment.deleteMany();
   await prisma.invoiceItem.deleteMany();
   await prisma.invoice.deleteMany();
@@ -410,12 +411,128 @@ async function main() {
     ],
   });
 
+  const now = new Date();
+  const addDays = (days: number, hours = 10) => {
+    const d = new Date(now);
+    d.setDate(d.getDate() + days);
+    d.setHours(hours, 0, 0, 0);
+    return d;
+  };
+
+  const bookings = await Promise.all([
+    prisma.booking.create({
+      data: {
+        customerId: customers[2].id,
+        title: "Monthly Coaching Check-in",
+        type: "coaching",
+        scheduledAt: addDays(0, 14),
+        duration: 60,
+        location: "online",
+        status: "confirmed",
+        notes: "Review Q2 business goals and action items",
+        assignedTo: "Zoh Mashabane",
+      },
+    }),
+    prisma.booking.create({
+      data: {
+        customerId: customers[0].id,
+        title: "Leadership Training Workshop",
+        type: "training",
+        scheduledAt: addDays(0, 9),
+        duration: 480,
+        location: "client_site",
+        status: "confirmed",
+        notes: "Full-day workshop for 20 managers at Mining Corp SA",
+        assignedTo: "Zoh Mashabane",
+      },
+    }),
+    prisma.booking.create({
+      data: {
+        leadId: leads[1].id,
+        title: "Executive Coaching Discovery Call",
+        type: "consultation",
+        scheduledAt: addDays(1, 11),
+        duration: 45,
+        location: "online",
+        status: "scheduled",
+        notes: "Initial consultation for CEO coaching programme",
+        assignedTo: "Zoh Mashabane",
+      },
+    }),
+    prisma.booking.create({
+      data: {
+        customerId: customers[1].id,
+        title: "Team Performance Follow-up",
+        type: "follow_up",
+        scheduledAt: addDays(2, 10),
+        duration: 90,
+        location: "online",
+        status: "scheduled",
+        notes: "Follow-up on admin team training outcomes",
+        assignedTo: "Zoh Mashabane",
+      },
+    }),
+    prisma.booking.create({
+      data: {
+        leadId: leads[0].id,
+        title: "Team Training Proposal Meeting",
+        type: "consultation",
+        scheduledAt: addDays(3, 15),
+        duration: 60,
+        location: "office",
+        status: "scheduled",
+        notes: "Present leadership training proposal for 15 staff",
+        assignedTo: "Zoh Mashabane",
+      },
+    }),
+    prisma.booking.create({
+      data: {
+        customerId: customers[3].id,
+        title: "Learnership Programme Kickoff",
+        type: "workshop",
+        scheduledAt: addDays(5, 8),
+        duration: 240,
+        location: "client_site",
+        status: "scheduled",
+        notes: "Orientation session for admin team learnership",
+        assignedTo: "Zoh Mashabane",
+      },
+    }),
+    prisma.booking.create({
+      data: {
+        leadId: leads[2].id,
+        title: "SETA Learnership Consultation",
+        type: "consultation",
+        scheduledAt: addDays(7, 13),
+        duration: 60,
+        location: "online",
+        status: "scheduled",
+        notes: "Discuss SETA-accredited learnership requirements",
+        assignedTo: "Zoh Mashabane",
+      },
+    }),
+    prisma.booking.create({
+      data: {
+        customerId: customers[0].id,
+        title: "Quarterly Business Review",
+        type: "coaching",
+        scheduledAt: addDays(-2, 10),
+        duration: 90,
+        location: "online",
+        status: "completed",
+        notes: "Completed quarterly review session",
+        assignedTo: "Zoh Mashabane",
+      },
+    }),
+  ]);
+
   console.log("Seed data created successfully!");
   console.log(`  Leads: ${leads.length}`);
   console.log(`  Customers: ${customers.length}`);
   console.log(`  Products: ${products.length}`);
   console.log(`  Sales: 4`);
   console.log(`  Invoices: 4`);
+  console.log(`  Bookings: ${bookings.length}`);
 }
 
 main()

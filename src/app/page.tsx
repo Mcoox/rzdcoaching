@@ -9,9 +9,12 @@ import {
   Package,
   TrendingUp,
   AlertTriangle,
+  Calendar,
+  Clock,
+  MapPin,
 } from "lucide-react";
 import { PageHeader, StatCard, Card, StatusBadge } from "@/components/ui";
-import { formatCurrency, formatDate } from "@/lib/utils";
+import { formatCurrency, formatDate, formatTime, getRelativeBookingLabel, BOOKING_TYPES } from "@/lib/utils";
 import Link from "next/link";
 
 interface DashboardData {
@@ -30,6 +33,18 @@ interface DashboardData {
   recentLeads: { id: string; firstName: string; lastName: string; company: string | null; status: string; interest: string | null; createdAt: string }[];
   recentSales: { id: string; totalAmount: number; status: string; saleDate: string; customer: { firstName: string; lastName: string; company: string | null } }[];
   unpaidInvoices: { id: string; invoiceNumber: string; total: number; dueDate: string; status: string; customer: { firstName: string; lastName: string; company: string | null } }[];
+  upcomingBookings: {
+    id: string;
+    title: string;
+    type: string;
+    scheduledAt: string;
+    duration: number;
+    location: string;
+    status: string;
+    customer: { firstName: string; lastName: string; company: string | null } | null;
+    lead: { firstName: string; lastName: string; company: string | null } | null;
+  }[];
+  upcomingBookingCount: number;
 }
 
 export default function DashboardPage() {
@@ -52,6 +67,19 @@ export default function DashboardPage() {
   }
 
   if (!data) return null;
+
+  const getBookingClient = (booking: DashboardData["upcomingBookings"][0]) => {
+    if (booking.customer) {
+      return booking.customer.company || `${booking.customer.firstName} ${booking.customer.lastName}`;
+    }
+    if (booking.lead) {
+      return booking.lead.company || `${booking.lead.firstName} ${booking.lead.lastName}`;
+    }
+    return "No client";
+  };
+
+  const getTypeLabel = (type: string) =>
+    BOOKING_TYPES.find((t) => t.value === type)?.label || type;
 
   return (
     <div>
@@ -86,6 +114,79 @@ export default function DashboardPage() {
           icon={FileText}
         />
       </div>
+
+      {data.upcomingBookings.length > 0 && (
+        <Card className="mb-8 p-6 border-[#c9a227]/30 bg-gradient-to-r from-[#1a2744]/5 to-[#c9a227]/5">
+          <div className="flex items-center justify-between mb-4">
+            <div className="flex items-center gap-2">
+              <Calendar className="h-5 w-5 text-[#1a2744]" />
+              <h2 className="text-lg font-semibold text-gray-900">
+                Upcoming Bookings
+              </h2>
+              <span className="bg-[#c9a227] text-[#1a2744] text-xs font-bold px-2 py-0.5 rounded-full">
+                {data.upcomingBookingCount}
+              </span>
+            </div>
+            <Link href="/bookings" className="text-sm text-[#1a2744] hover:underline font-medium">
+              View all bookings →
+            </Link>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            {data.upcomingBookings.slice(0, 4).map((booking) => {
+              const relative = getRelativeBookingLabel(booking.scheduledAt);
+              const isToday = relative === "Today";
+              const isTomorrow = relative === "Tomorrow";
+
+              return (
+                <div
+                  key={booking.id}
+                  className={`p-4 rounded-xl border bg-white ${
+                    isToday
+                      ? "border-[#c9a227] shadow-sm"
+                      : isTomorrow
+                        ? "border-blue-200"
+                        : "border-gray-200"
+                  }`}
+                >
+                  <div className="flex items-start justify-between mb-2">
+                    <span
+                      className={`text-xs font-bold px-2 py-0.5 rounded-full ${
+                        isToday
+                          ? "bg-[#c9a227] text-[#1a2744]"
+                          : isTomorrow
+                            ? "bg-blue-100 text-blue-800"
+                            : "bg-gray-100 text-gray-600"
+                      }`}
+                    >
+                      {relative}
+                    </span>
+                    <StatusBadge status={booking.status} type="booking" />
+                  </div>
+                  <p className="font-semibold text-gray-900 text-sm">{booking.title}</p>
+                  <p className="text-xs text-[#c9a227] mt-0.5">{getTypeLabel(booking.type)}</p>
+                  <p className="text-xs text-gray-500 mt-1">{getBookingClient(booking)}</p>
+                  <div className="flex items-center gap-3 mt-3 text-xs text-gray-500">
+                    <span className="flex items-center gap-1">
+                      <Clock className="h-3 w-3" />
+                      {formatTime(booking.scheduledAt)}
+                    </span>
+                    <span className="flex items-center gap-1 capitalize">
+                      <MapPin className="h-3 w-3" />
+                      {booking.location.replace("_", " ")}
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          {data.upcomingBookings.length > 4 && (
+            <p className="text-sm text-gray-500 mt-4 text-center">
+              +{data.upcomingBookings.length - 4} more upcoming booking
+              {data.upcomingBookings.length - 4 > 1 ? "s" : ""}
+            </p>
+          )}
+        </Card>
+      )}
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
         <Card className="lg:col-span-2 p-6">

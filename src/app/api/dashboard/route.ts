@@ -14,6 +14,8 @@ export async function GET() {
     unpaidInvoices,
     totalRevenue,
     leadByStatus,
+    upcomingBookings,
+    upcomingBookingCount,
   ] = await Promise.all([
     prisma.lead.count(),
     prisma.customer.count(),
@@ -33,6 +35,21 @@ export async function GET() {
     }),
     prisma.payment.aggregate({ _sum: { amount: true } }),
     prisma.lead.groupBy({ by: ["status"], _count: true }),
+    prisma.booking.findMany({
+      where: {
+        scheduledAt: { gte: new Date() },
+        status: { in: ["scheduled", "confirmed"] },
+      },
+      orderBy: { scheduledAt: "asc" },
+      take: 8,
+      include: { customer: true, lead: true },
+    }),
+    prisma.booking.count({
+      where: {
+        scheduledAt: { gte: new Date() },
+        status: { in: ["scheduled", "confirmed"] },
+      },
+    }),
   ]);
 
   const lowStockFiltered = lowStockProducts
@@ -58,5 +75,7 @@ export async function GET() {
     recentLeads,
     recentSales,
     unpaidInvoices,
+    upcomingBookings,
+    upcomingBookingCount: upcomingBookingCount,
   });
 }

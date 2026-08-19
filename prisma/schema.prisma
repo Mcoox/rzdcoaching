@@ -21,6 +21,7 @@ model Lead {
   createdAt   DateTime   @default(now())
   updatedAt   DateTime   @updatedAt
   customer    Customer?
+  bookings    Booking[]
 }
 
 model Customer {
@@ -43,6 +44,7 @@ model Customer {
   updatedAt DateTime  @updatedAt
   sales     Sale[]
   invoices  Invoice[]
+  bookings  Booking[]
 }
 
 model Product {
@@ -127,4 +129,22 @@ model Payment {
   reference   String?
   notes       String?
   createdAt   DateTime @default(now())
+}
+
+model Booking {
+  id          String    @id @default(cuid())
+  customerId  String?
+  customer    Customer? @relation(fields: [customerId], references: [id])
+  leadId      String?
+  lead        Lead?     @relation(fields: [leadId], references: [id])
+  title       String
+  type        String    @default("coaching")
+  scheduledAt DateTime
+  duration    Int       @default(60)
+  location    String    @default("online")
+  status      String    @default("scheduled")
+  notes       String?
+  assignedTo  String?   @default("Zoh Mashabane")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
 }
