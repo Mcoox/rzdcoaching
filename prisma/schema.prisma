@@ -1,0 +1,150 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+model Lead {
+  id          String     @id @default(cuid())
+  firstName   String
+  lastName    String
+  email       String
+  phone       String?
+  company     String?
+  source      String     @default("website")
+  status      String     @default("new")
+  interest    String?
+  notes       String?
+  assignedTo  String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  customer    Customer?
+  bookings    Booking[]
+}
+
+model Customer {
+  id        String    @id @default(cuid())
+  firstName String
+  lastName  String
+  email     String    @unique
+  phone     String?
+  company   String?
+  type      String    @default("individual")
+  industry  String?
+  address   String?
+  city      String?
+  province  String?
+  status    String    @default("active")
+  notes     String?
+  leadId    String?   @unique
+  lead      Lead?     @relation(fields: [leadId], references: [id])
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  sales     Sale[]
+  invoices  Invoice[]
+  bookings  Booking[]
+}
+
+model Product {
+  id            String     @id @default(cuid())
+  name          String
+  sku           String     @unique
+  description   String?
+  category      String     @default("training")
+  unitPrice     Float
+  quantity      Int        @default(0)
+  reorderLevel  Int        @default(5)
+  unit          String     @default("unit")
+  status        String     @default("active")
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  saleItems     SaleItem[]
+}
+
+model Sale {
+  id          String     @id @default(cuid())
+  customerId  String
+  customer    Customer   @relation(fields: [customerId], references: [id])
+  saleDate    DateTime   @default(now())
+  status      String     @default("draft")
+  totalAmount Float      @default(0)
+  notes       String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+  items       SaleItem[]
+  invoices    Invoice[]
+}
+
+model SaleItem {
+  id        String  @id @default(cuid())
+  saleId    String
+  sale      Sale    @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  productId String
+  product   Product @relation(fields: [productId], references: [id])
+  quantity  Int
+  unitPrice Float
+  discount  Float   @default(0)
+}
+
+model Invoice {
+  id            String        @id @default(cuid())
+  invoiceNumber String        @unique
+  customerId    String
+  customer      Customer      @relation(fields: [customerId], references: [id])
+  saleId        String?
+  sale          Sale?         @relation(fields: [saleId], references: [id])
+  issueDate     DateTime      @default(now())
+  dueDate       DateTime
+  status        String        @default("draft")
+  subtotal      Float         @default(0)
+  taxRate       Float         @default(15)
+  taxAmount     Float         @default(0)
+  total         Float         @default(0)
+  notes         String?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  items         InvoiceItem[]
+  payments      Payment[]
+}
+
+model InvoiceItem {
+  id          String  @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  description String
+  quantity    Int
+  unitPrice   Float
+  amount      Float
+}
+
+model Payment {
+  id          String   @id @default(cuid())
+  invoiceId   String
+  invoice     Invoice  @relation(fields: [invoiceId], references: [id])
+  amount      Float
+  paymentDate DateTime @default(now())
+  method      String   @default("eft")
+  reference   String?
+  notes       String?
+  createdAt   DateTime @default(now())
+}
+
+model Booking {
+  id          String    @id @default(cuid())
+  customerId  String?
+  customer    Customer? @relation(fields: [customerId], references: [id])
+  leadId      String?
+  lead        Lead?     @relation(fields: [leadId], references: [id])
+  title       String
+  type        String    @default("coaching")
+  scheduledAt DateTime
+  duration    Int       @default(60)
+  location    String    @default("online")
+  status      String    @default("scheduled")
+  notes       String?
+  assignedTo  String?   @default("Zoh Mashabane")
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
